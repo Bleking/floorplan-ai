@@ -32,3 +32,6 @@ python -m scripts.smoke_inference \
 - `app/inference/llava.py`에서 모델 로딩과 단일 이미지 질의응답을 담당합니다.
 - `scripts/smoke_inference.py`는 로컬 이미지 한 장과 질문으로 추론을 확인하는 진입점입니다.
 - GPU 의존성 설치와 실제 모델 추론은 검증 예정입니다. 첫 성공 후 GPU 사양, 베이스 및 어댑터 커밋, 실행 명령, 실제 답변과 소요 시간을 기록합니다.
+
+## 이미지 출처
+[AIHub건축 도면 데이터](https://www.aihub.or.kr/aihubdata/data/view.do?currMenu=115&topMenu=100&dataSetSn=71465)
