@@ -1,0 +1,17 @@
+# 모델 캐시
+.cache/
+models/
+hf_cache/
+
+# 로컬 설정
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# 실행 결과
+outputs/
+results/
+logs/
+*.log
