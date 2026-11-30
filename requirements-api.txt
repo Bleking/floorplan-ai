@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+python-multipart
+Pillow
+python-dotenv
+openai>=2,<3

@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from time import perf_counter
 
-from app.inference.llava import DEFAULT_ADAPTER, DEFAULT_BASE_MODEL, load_model
+from app.inference.load_model import DEFAULT_ADAPTER, DEFAULT_BASE_MODEL, load_model
 
 
 def main() -> None:

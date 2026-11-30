@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageOps, UnidentifiedImageError
 import streamlit as st
 
-SAMPLE_IMAGE = Path(__file__).resolve().parents[1] / "images" / "APT_FP_SPA_018847495.PNG"  # 평면도 샘플 이미지
+SAMPLE_IMAGE = Path(__file__).resolve().parents[1] / "examples" / "floorplans" / "APT_FP_SPA_018847495.PNG"  # 평면도 샘플 이미지
 
 def preview_image(source):  # 이미지 디스플레이 함수
     with Image.open(source) as image:

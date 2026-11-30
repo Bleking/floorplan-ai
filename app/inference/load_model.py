@@ -19,6 +19,7 @@ class LlavaInference:
     tokenizer: Any
     model: Any
     image_processor: Any
+    conversation_mode: str = "chatml_direct"
 
     def answer(self, image: Any, question: str, max_new_tokens: int = 64) -> str:
         import torch
@@ -39,7 +40,7 @@ class LlavaInference:
         if self.model.config.mm_use_im_start_end:
             image_token = DEFAULT_IM_START_TOKEN + image_token + DEFAULT_IM_END_TOKEN
 
-        conversation = conv_templates["chatml_direct"].copy()
+        conversation = conv_templates[self.conversation_mode].copy()
         conversation.append_message(conversation.roles[0], f"{image_token}\n{question}")
         conversation.append_message(conversation.roles[1], None)
         prompt = conversation.get_prompt()
@@ -75,13 +76,21 @@ def load_model(
     import torch
 
     if not torch.cuda.is_available():
-        raise RuntimeError("LLaVA 34B inference requires a CUDA GPU in this setup.")
+        raise RuntimeError("LLaVA inference requires a CUDA GPU in this setup.")
 
     from pathlib import Path
 
     from huggingface_hub import snapshot_download
     from llava.model.builder import load_pretrained_model
+    from llava.conversation import conv_templates
     from llava.utils import disable_torch_init
+
+    # Match the upstream inference templates for the supported Llama-family checkpoints.
+    conversation_mode = "chatml_direct" if "v1.6-34b" in base_model.lower() else "llava_v1"
+    if "mistral" in base_model.lower():
+        raise ValueError("This LoRA loader supports the Llama-family LLaVA checkpoints.")
+    if conversation_mode not in conv_templates:
+        raise RuntimeError(f"LLaVA template unavailable: {conversation_mode}")
 
     adapter_path = snapshot_download(
         repo_id=adapter_id, revision=revision, allow_patterns=list(ADAPTER_FILES)
@@ -95,7 +104,7 @@ def load_model(
     tokenizer, model, image_processor, _ = load_pretrained_model(
         model_path=adapter_path,
         model_base=base_model,
-        model_name="llava-v1.6-34b-lora",
+        model_name="llava-lora",
     )
     model.eval()
-    return LlavaInference(tokenizer, model, image_processor)
+    return LlavaInference(tokenizer, model, image_processor, conversation_mode)
