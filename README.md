@@ -2,6 +2,17 @@
 
 아파트 평면도 이미지와 자연어 질문을 입력받아 답변을 생성하는 석사 연구 데모입니다.
 
+## 로컬에서 화면 미리보기
+
+프로젝트 루트에서 실행한 뒤 브라우저에서 `http://localhost:8501`을 엽니다.
+
+```bash
+python -m pip install -r requirements-ui.txt
+python -m streamlit run app/frontend.py
+```
+
+기본 평면도를 확인하거나 PNG·JPEG 이미지를 업로드할 수 있습니다. `Analyze`를 누르면 예시 응답이 표시됩니다.
+
 ## 모델 구성
 - 베이스 모델: [LLaVA-v1.6-34B](https://huggingface.co/liuhaotian/llava-v1.6-34b)
 - [연구 체크포인트](https://huggingface.co/Bleking/llava-v1.6-34b) 루트에서 LoRA 어댑터, 모델 설정, `non_lora_trainables.bin`을 받습니다.
@@ -34,4 +45,4 @@ python -m scripts.smoke_inference \
 - GPU 의존성 설치와 실제 모델 추론은 검증 예정입니다. 첫 성공 후 GPU 사양, 베이스 및 어댑터 커밋, 실행 명령, 실제 답변과 소요 시간을 기록합니다.
 
 ## 이미지 출처
-[AIHub건축 도면 데이터](https://www.aihub.or.kr/aihubdata/data/view.do?currMenu=115&topMenu=100&dataSetSn=71465)
+[AIHub 건축 도면 데이터](https://www.aihub.or.kr/aihubdata/data/view.do?currMenu=115&topMenu=100&dataSetSn=71465)
