@@ -1,16 +1,42 @@
 # 아파트 평면도 VQA 서비스 스트림릿 화면
 
+import os
 from pathlib import Path
-from PIL import Image, ImageOps, UnidentifiedImageError
-import streamlit as st
 
-SAMPLE_IMAGE = Path(__file__).resolve().parents[1] / "examples" / "floorplans" / "APT_FP_SPA_018847495.PNG"  # 평면도 샘플 이미지
+import requests
+import streamlit as st
+from dotenv import load_dotenv
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+ROOT = Path(__file__).resolve().parents[1]
+SAMPLE_IMAGE = ROOT / "examples" / "floorplans" / "APT_FP_SPA_018847495.PNG"  # 평면도 샘플 이미지
+load_dotenv(ROOT / ".env")
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000").rstrip("/")  # FastAPI 주소
+REQUEST_TIMEOUT = 300  # 추론 대기 시간 (초)
 
 def preview_image(source):  # 이미지 디스플레이 함수
     with Image.open(source) as image:
         preview = ImageOps.exif_transpose(image).convert("RGB")
         preview.thumbnail((1400, 1400))
         return preview
+
+
+def ask_model(name, data, question):  # FastAPI /predict 호출
+    response = requests.post(
+        f"{API_URL}/predict",
+        files={"image": (name, data)},
+        data={"question": question},
+        timeout=REQUEST_TIMEOUT,
+    )
+    if not response.ok:
+        try:
+            detail = response.json().get("detail")
+        except ValueError:
+            detail = None
+        if isinstance(detail, dict):
+            detail = f"{detail.get('message')} (request_id: {detail.get('request_id')})"
+        raise RuntimeError(f"{response.status_code}: {detail or response.text[:200]}")
+    return response.json()
 
 
 st.set_page_config(page_title="FloorPlan AI", layout="wide")
@@ -68,11 +94,25 @@ with question_column:
         elif submitted and not question.strip():  # 질문 미입력
             st.error("질문을 입력해 주세요.")
         elif submitted:  # 평면도 이미지, 질문 모두 입력
-            # 예시 응답 #
-            st.caption("예시 응답")
-            st.write("모델 연결 후 이곳에 평면도에 대한 답변이 표시됩니다.")
-            ###########
+            name = upload.name if upload is not None else SAMPLE_IMAGE.name
+            data = upload.getvalue() if upload is not None else SAMPLE_IMAGE.read_bytes()
+            try:
+                with st.spinner("평면도를 분석하고 있어요..."):
+                    result = ask_model(name, data, question.strip())
+            except requests.ConnectionError:
+                st.error(f"API 서버({API_URL})에 연결할 수 없어요. uvicorn이 실행 중인지 확인해 주세요.")
+            except requests.Timeout:
+                st.error(f"{REQUEST_TIMEOUT}초 안에 응답이 오지 않았어요.")
+            except (requests.RequestException, RuntimeError) as error:
+                st.error(f"추론에 실패했어요. {error}")
+            else:
+                st.write(result["answer"])
+                elapsed = result.get("inference_time")
+                st.caption(
+                    f"{result['backend']} · {result['model']}"
+                    + (f" · {elapsed / 1000:.2f}초" if elapsed is not None else "")
+                )
         else:
-            st.caption("질문을 입력하고 Analyze를 눌러 주세요.")
+            st.caption("질문을 입력하고 입력 버튼을 눌러 주세요.")
 
-    st.caption("화면 미리보기 · 모델 연결 전")
+    st.caption(f"API: {API_URL}")

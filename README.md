@@ -11,7 +11,7 @@ python -m pip install -r requirements-ui.txt
 python -m streamlit run app/frontend.py
 ```
 
-기본 평면도를 확인하거나 PNG·JPEG 이미지를 업로드할 수 있습니다. `Analyze`를 누르면 예시 응답이 표시됩니다.
+기본 평면도를 확인하거나 PNG·JPEG 이미지를 업로드할 수 있습니다. `입력`을 누르면 `.env`의 `API_URL`(기본값 `http://127.0.0.1:8000`)로 `/predict`를 호출하고 답변을 표시하므로, 아래 예측 API를 먼저 실행해 두어야 합니다.
 
 ## 예측 API 실행
 
@@ -32,7 +32,7 @@ python -m uvicorn app.api:app --host 127.0.0.1 --port 8000
 | `llava` | Linux GPU에서 `requirements-gpu.txt`도 설치하고 `INFERENCE_BACKEND=llava`로 설정합니다. 기본값은 `BASE_MODEL_ID=liuhaotian/llava-v1.6-vicuna-7b`, `MODEL_ID=Bleking/llava-v1.6-vicuna-7b`입니다. 모델은 서버 시작 시 로드되므로 Uvicorn 워커 한 개로 실행합니다. |
 | `openai` | `INFERENCE_BACKEND=openai`, 이미지 입력을 지원하는 `OPENAI_MODEL`, `OPENAI_API_KEY`를 설정합니다. 요청은 OpenAI Responses API를 사용합니다. |
 
-Streamlit 미리보기와 예측 API는 각각 실행할 수 있습니다.
+Streamlit 화면은 예측 API를 호출합니다. 두 서버를 각각 다른 터미널에서 실행합니다.
 
 ## 모델 구성
 - 베이스 모델: [LLaVA-v1.6-Vicuna-7B](https://huggingface.co/liuhaotian/llava-v1.6-vicuna-7b)

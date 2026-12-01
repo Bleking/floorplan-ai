@@ -1,2 +1,4 @@
 streamlit==1.37.1
 Pillow
+requests
+python-dotenv
