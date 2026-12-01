@@ -29,18 +29,18 @@ python -m uvicorn app.api:app --host 127.0.0.1 --port 8000
 | 백엔드 | 설정 |
 |---|---|
 | `mock` | `INFERENCE_BACKEND=mock`. 예시 답변을 반환합니다. |
-| `llava` | Linux GPU에서 `requirements-gpu.txt`도 설치하고 `INFERENCE_BACKEND=llava`로 설정합니다. Vicuna 7B R16을 검증할 경우 `BASE_MODEL_ID=liuhaotian/llava-v1.6-vicuna-7b`, `MODEL_ID=Bleking/llava-v1.6-vicuna-7b-LoraR16_LoraAlpha32`를 지정합니다. 모델은 서버 시작 시 로드되므로 Uvicorn 워커 한 개로 실행합니다. |
+| `llava` | Linux GPU에서 `requirements-gpu.txt`도 설치하고 `INFERENCE_BACKEND=llava`로 설정합니다. 기본값은 `BASE_MODEL_ID=liuhaotian/llava-v1.6-vicuna-7b`, `MODEL_ID=Bleking/llava-v1.6-vicuna-7b`입니다. 모델은 서버 시작 시 로드되므로 Uvicorn 워커 한 개로 실행합니다. |
 | `openai` | `INFERENCE_BACKEND=openai`, 이미지 입력을 지원하는 `OPENAI_MODEL`, `OPENAI_API_KEY`를 설정합니다. 요청은 OpenAI Responses API를 사용합니다. |
 
 Streamlit 미리보기와 예측 API는 각각 실행할 수 있습니다.
 
 ## 모델 구성
-- 베이스 모델: [LLaVA-v1.6-34B](https://huggingface.co/liuhaotian/llava-v1.6-34b)
-- [연구 체크포인트](https://huggingface.co/Bleking/llava-v1.6-34b) 루트에서 LoRA 어댑터, 모델 설정, `non_lora_trainables.bin`을 받습니다.
-- [원본 LLaVA 로더](https://github.com/haotian-liu/LLaVA/blob/c121f0432da27facab705978f83c4ada465e46fd/llava/model/builder.py)가 가중치를 적용하고 LoRA를 병합합니다. 이미지 전처리에는 체크포인트의 `anyres` 설정을 사용하며, 질문에는 LLaVA 34B 예제의 `chatml_direct` 템플릿을 적용합니다.
+- 베이스 모델: [LLaVA-v1.6-Vicuna-7B](https://huggingface.co/liuhaotian/llava-v1.6-vicuna-7b)
+- [연구 체크포인트](https://huggingface.co/Bleking/llava-v1.6-vicuna-7b) (LoRA r=8, alpha=16) 루트에서 LoRA 어댑터, 모델 설정, `non_lora_trainables.bin`을 받습니다.
+- [원본 LLaVA 로더](https://github.com/haotian-liu/LLaVA/blob/c121f0432da27facab705978f83c4ada465e46fd/llava/model/builder.py)가 가중치를 적용하고 LoRA를 병합합니다. 이미지 전처리에는 체크포인트 `config.json`의 설정(`image_aspect_ratio: pad`)을 사용하며, 질문에는 Vicuna용 `llava_v1` 템플릿을 적용합니다.
 
 ## GPU에서 단독 추론
-CUDA를 사용할 수 있고 34B FP16 모델을 올릴 메모리가 있는 Linux 환경에서 프로젝트 루트로 이동합니다. Python 3.10을 기준으로 작성한 초안입니다. FP16 가중치만 약 68GB이며 이미지 처리, 생성, LoRA 병합에도 메모리가 필요합니다.
+CUDA를 사용할 수 있는 Linux 환경에서 프로젝트 루트로 이동합니다. Python 3.10을 기준으로 작성한 초안입니다. 7B FP16 가중치는 약 14GB이며 이미지 처리, 생성, LoRA 병합에 추가 메모리가 필요하므로 VRAM 24GB 이상을 권장합니다.
 
 ```bash
 python3.10 -m venv .venv

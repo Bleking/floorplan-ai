@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from typing import Any
 
 
-DEFAULT_BASE_MODEL = "liuhaotian/llava-v1.6-34b"
-DEFAULT_ADAPTER = "Bleking/llava-v1.6-34b"
+DEFAULT_BASE_MODEL = "liuhaotian/llava-v1.6-vicuna-7b"
+DEFAULT_ADAPTER = "Bleking/llava-v1.6-vicuna-7b"
 ADAPTER_FILES = (
     "config.json",
     "adapter_config.json",
@@ -19,7 +19,7 @@ class LlavaInference:
     tokenizer: Any
     model: Any
     image_processor: Any
-    conversation_mode: str = "chatml_direct"
+    conversation_mode: str = "llava_v1"
 
     def answer(self, image: Any, question: str, max_new_tokens: int = 64) -> str:
         import torch
